@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="linen">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Home of ALCApture — Photo Studio Booking &amp; Reservations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       SOFT EDITORIAL THEME PRESETS
+       ========================================= */
+    :root,
+    [data-theme="linen"] {
+      --bg-main: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3EDE4;
+      --border-soft: #EAE3DA;
+      --text-main: #3B3532;
+      --text-muted: #7A716B;
+      --accent: #C88A70;
+      --accent-hover: #B5775D;
+      --accent-soft: #F7EBE6;
+      --sage: #7C9082;
+      --sage-soft: #ECF2EE;
+      --amber: #C49354;
+      --amber-soft: #FAF2E6;
+      --rose: #C47A7A;
+      --rose-soft: #F9EBEB;
+    }
+
+    [data-theme="sage"] {
+      --bg-main: #F4F7F5;
+      --bg-card: #FFFFFF;
+      --bg-soft: #E9F0EC;
+      --border-soft: #DCE6E0;
+      --text-main: #2F3A34;
+      --text-muted: #68786F;
+      --accent: #6E8A78;
+      --accent-hover: #5B7665;
+      --accent-soft: #E6EFE9;
+      --sage: #6E8A78;
+      --sage-soft: #E6EFE9;
+      --amber: #BD9156;
+      --amber-soft: #F7F0E4;
+      --rose: #BF7B7B;
+      --rose-soft: #F7EAEA;
+    }
+
+    [data-theme="rose"] {
+      --bg-main: #FAF5F5;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F4E9E9;
+      --border-soft: #EBDCDC;
+      --text-main: #3D3132;
+      --text-muted: #7F6D6F;
+      --accent: #C2868A;
+      --accent-hover: #AE7276;
+      --accent-soft: #F6E9EA;
+      --sage: #7B9184;
+      --sage-soft: #ECF2EE;
+      --amber: #C4955B;
+      --amber-soft: #FAF2E6;
+      --rose: #C4757A;
+      --rose-soft: #F9E8E9;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Theme utility classes */
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .surface-soft {
+      background-color: var(--bg-soft);
+    }
+
+    .border-theme {
+      border-color: var(--border-soft);
+    }
+
+    .text-muted-theme {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .badge-paid {
+      background-color: var(--sage-soft);
+      color: #4E6655;
+    }
+
+    .badge-partial {
+      background-color: var(--amber-soft);
+      color: #8F642B;
+    }
+
+    .badge-unpaid {
+      background-color: var(--rose-soft);
+      color: #964B4F;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-soft);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Calendar day cell styling */
+    .cal-day {
+      transition: all 0.18s ease;
+    }
+    .cal-day:hover {
+      background-color: var(--bg-soft);
+    }
+    .cal-day.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* Modal animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    /* Print styling for receipt & master list */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      body.print-mode-receipt #receiptPrintArea,
+      body.print-mode-receipt #receiptPrintArea * {
+        visibility: visible;
+      }
+      body.print-mode-receipt #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 24px;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      body.print-mode-master #masterListPrintArea,
+      body.print-mode-master #masterListPrintArea * {
+        visibility: visible;
+      }
+      body.print-mode-master #masterListPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================
+       TOP HEADER BAR
+       ========================================= -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 border-b border-theme">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <!-- Studio Logo & Upload Trigger -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative group cursor-pointer flex-shrink-0" onclick="document.getElementById('logoUploadInput').click()" title="Click to upload your studio logo">
+          <div id="headerLogoContainer" class="w-11 h-11 rounded-2xl surface-soft border border-theme flex items-center justify-center overflow-hidden shadow-sm transition-transform group-hover:scale-105">
+            <!-- Default Minimalist Studio SVG Logo -->
+            <svg class="w-6 h-6" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3.5"/>
+            </svg>
+          </div>
+          <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-theme shadow-sm flex items-center justify-center text-[10px] text-muted-theme group-hover:text-black transition-colors">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          </span>
+          <input type="file" id="logoUploadInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="studioNameDisplay" class="font-serif-display text-lg sm:text-xl font-semibold tracking-tight truncate">
+              The Home of ALCApture
+            </h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-muted-theme truncate">Photo Studio Booking &amp; Reservations</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Sync Pill + Theme Switcher + Fast Booking CTA -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <!-- Google Sheets Sync Status Pill -->
+        <div class="flex items-center gap-1">
+          <button type="button" id="syncStatusBtn" onclick="openSyncModal()" class="px-2.5 sm:px-3 py-1.5 rounded-full surface-soft border border-theme hover:bg-white transition-all flex items-center gap-1.5 text-xs font-semibold" title="Configure Google Sheets Sync">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+            <span id="syncStatusText" class="hidden sm:inline text-muted-theme">Local Only</span>
+          </button>
+          <button type="button" id="refreshSyncBtn" onclick="syncFromSheet(true)" class="hidden p-1.5 rounded-full surface-soft border border-theme hover:bg-white text-muted-theme transition-all" title="Refresh from Google Sheets">
+            <svg id="refreshSyncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+        </div>
+
+        <!-- Soft Theme Presets -->
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full surface-soft border border-theme" title="Match your logo vibe">
+          <span class="text-[11px] font-medium text-muted-theme mr-1">Tone</span>
+          <button type="button" onclick="setTheme('linen')" data-theme-btn="linen" class="w-4 h-4 rounded-full border border-black/15 transition-transform hover:scale-110" style="background-color: #C88A70;" title="Warm Linen"></button>
+          <button type="button" onclick="setTheme('sage')" data-theme-btn="sage" class="w-4 h-4 rounded-full border border-black/15 transition-transform hover:scale-110" style="background-color: #6E8A78;" title="Sage Mist"></button>
+          <button type="button" onclick="setTheme('rose')" data-theme-btn="rose" class="w-4 h-4 rounded-full border border-black/15 transition-transform hover:scale-110" style="background-color: #C2868A;" title="Dusty Rose"></button>
+        </div>
+
+        <!-- Fast Booking Button -->
+        <button type="button" onclick="openBookingModal()" class="btn-primary px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>New Booking</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================
+       MAIN CONTENT CONTAINER
+       ========================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TOP SUMMARY STRIP -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Today's Sessions -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-muted-theme uppercase tracking-wider">Today's Sessions</span>
+          <span class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center" style="color: var(--accent);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="statToday" class="text-2xl sm:text-3xl font-bold tracking-tight">0</span>
+          <span class="text-xs text-muted-theme">scheduled</span>
+        </div>
+      </div>
+
+      <!-- Upcoming Bookings -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-muted-theme uppercase tracking-wider">Upcoming</span>
+          <span class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center" style="color: var(--sage);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="statUpcoming" class="text-2xl sm:text-3xl font-bold tracking-tight">0</span>
+          <span class="text-xs text-muted-theme">reservations</span>
+        </div>
+      </div>
+
+      <!-- Total Collected -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-muted-theme uppercase tracking-wider">Collected</span>
+          <span class="w-8 h-8 rounded-xl badge-paid flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <span id="statCollected" class="text-2xl sm:text-3xl font-bold tracking-tight">₱0</span>
+        </div>
+      </div>
+
+      <!-- Pending Balance -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-muted-theme uppercase tracking-wider">Pending Balance</span>
+          <span class="w-8 h-8 rounded-xl badge-partial flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <span id="statPending" class="text-2xl sm:text-3xl font-bold tracking-tight">₱0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOBILE THEME PICKER & DEMO DATA BAR -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted-theme">Studio Availability &amp; Fast Booking</span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <div class="flex md:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-full surface-soft border border-theme">
+          <button type="button" onclick="setTheme('linen')" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: #C88A70;" title="Warm Linen"></button>
+          <button type="button" onclick="setTheme('sage')" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: #6E8A78;" title="Sage Mist"></button>
+          <button type="button" onclick="setTheme('rose')" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: #C2868A;" title="Dusty Rose"></button>
+        </div>
+        <button type="button" onclick="openResetConfirm()" class="px-3 py-1.5 rounded-xl border border-theme bg-white hover:bg-stone-50 text-muted-theme transition-colors">
+          Demo Data
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================
+         UPPER WORKSPACE: CALENDAR & AVAILABILITY
+         ========================================= -->
+    <section id="viewCalendar" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Monthly Calendar -->
+      <div class="lg:col-span-7 xl:col-span-8 surface-card rounded-3xl p-4 sm:p-6 shadow-sm">
+        <!-- Calendar Header -->
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h2 id="calendarMonthLabel" class="font-serif-display text-xl sm:text-2xl font-semibold">December 2026</h2>
+            <p class="text-xs text-muted-theme mt-0.5">Select any date to inspect 30-minute studio time slots</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="changeMonth(-1)" class="p-2 rounded-xl border border-theme hover:bg-stone-50 transition-colors" aria-label="Previous month">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" onclick="goToToday()" class="px-3 py-1.5 rounded-xl border border-theme text-xs font-semibold hover:bg-stone-50 transition-colors">
+              Today
+            </button>
+            <button type="button" onclick="changeMonth(1)" class="p-2 rounded-xl border border-theme hover:bg-stone-50 transition-colors" aria-label="Next month">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Day of Week Headers -->
+        <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Sun</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Mon</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Tue</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Wed</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Thu</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Fri</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme py-1">Sat</div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+
+        <!-- Legend -->
+        <div class="mt-5 pt-4 border-t border-theme flex flex-wrap items-center gap-4 text-xs text-muted-theme">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--sage);"></span>
+            <span>Available</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></span>
+            <span>Has Bookings</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--rose);"></span>
+            <span>Fully Booked (21/21)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Selected Day Time Slots Panel -->
+      <div class="lg:col-span-5 xl:col-span-4 surface-card rounded-3xl p-4 sm:p-6 shadow-sm">
+        <div class="flex items-start justify-between gap-2 pb-4 border-b border-theme">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme">Day Schedule (30-Min Slots)</span>
+            <h3 id="selectedDateHeading" class="font-serif-display text-xl font-semibold mt-0.5">Select a Date</h3>
+            <p id="selectedDateSub" class="text-xs text-muted-theme mt-0.5">Click any open slot to fast-book</p>
+          </div>
+          <button type="button" onclick="openBookingModal(selectedDateStr, '')" class="px-3 py-1.5 rounded-xl text-xs font-semibold btn-primary flex-shrink-0">
+            + Book Day
+          </button>
+        </div>
+
+        <!-- Time Slots List -->
+        <div id="daySlotsContainer" class="mt-4 space-y-4 max-h-[560px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         MASTER BOOKING LIST (ALWAYS VISIBLE BELOW)
+         ========================================= -->
+    <section id="masterListPrintArea" class="surface-card rounded-3xl shadow-sm overflow-hidden">
+      <!-- Print-Only Studio Header -->
+      <div class="print-only pb-4 mb-4 border-b border-theme">
+        <div class="flex items-center gap-3">
+          <div id="masterPrintLogoBox" class="w-12 h-12 rounded-2xl surface-soft border border-theme flex items-center justify-center overflow-hidden"></div>
+          <div>
+            <h2 class="font-serif-display text-2xl font-semibold">The Home of ALCApture</h2>
+            <p class="text-xs text-muted-theme">Master Booking List • Generated <span id="masterPrintDate"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master List Header & Action Bar -->
+      <div class="p-4 sm:p-6 border-b border-theme space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-serif-display text-xl sm:text-2xl font-semibold">Master Booking List</h2>
+              <span id="masterCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold surface-soft text-muted-theme">0 records</span>
+            </div>
+            <p class="text-xs text-muted-theme mt-0.5">Complete record of all reservations at The Home of ALCApture</p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button type="button" onclick="printMasterList()" class="px-3.5 py-2 rounded-xl border border-theme bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span>Print Master List</span>
+            </button>
+            <button type="button" onclick="exportBookingsCSV()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search, Filters & Sort Row -->
+        <div class="no-print flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <!-- Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input
+              type="text"
+              id="searchInput"
+              oninput="renderMasterList()"
+              placeholder="Search name, contact, address, ref ID, or date..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl surface-soft border border-transparent focus:border-stone-300 focus:bg-white outline-none text-xs sm:text-sm transition-all"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 justify-between lg:justify-end">
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              <button type="button" onclick="setListFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap">All</button>
+              <button type="button" onclick="setListFilter('upcoming')" data-filter="upcoming" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap">Upcoming</button>
+              <button type="button" onclick="setListFilter('today')" data-filter="today" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap">Today</button>
+              <button type="button" onclick="setListFilter('balance')" data-filter="balance" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap">With Balance</button>
+              <button type="button" onclick="setListFilter('paid')" data-filter="paid" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap">Fully Paid</button>
+            </div>
+
+            <!-- Sort Dropdown -->
+            <select id="sortSelect" onchange="renderMasterList()" class="px-3 py-1.5 rounded-xl surface-soft border border-theme text-xs font-semibold text-stone-700 outline-none focus:bg-white">
+              <option value="date-asc">Sort: Session Date (Soonest)</option>
+              <option value="date-desc">Sort: Session Date (Newest)</option>
+              <option value="recent">Sort: Recently Added</option>
+              <option value="balance-desc">Sort: Highest Balance</option>
+              <option value="name-asc">Sort: Client Name (A–Z)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Scrollable Master Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1000px]">
+          <thead>
+            <tr class="surface-soft border-b border-theme text-[11px] font-semibold uppercase tracking-wider text-muted-theme">
+              <th class="py-3.5 px-4">Ref ID</th>
+              <th class="py-3.5 px-4">Client Details</th>
+              <th class="py-3.5 px-4">Session Date &amp; Time</th>
+              <th class="py-3.5 px-4">Pax &amp; Package</th>
+              <th class="py-3.5 px-4 text-right">Total</th>
+              <th class="py-3.5 px-4 text-right">Paid / DP</th>
+              <th class="py-3.5 px-4 text-right">Balance</th>
+              <th class="py-3.5 px-4 text-center">Status</th>
+              <th class="no-print py-3.5 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="masterTableBody" class="divide-y divide-stone-100 text-sm"></tbody>
+          <tfoot id="masterTableFoot" class="surface-soft border-t-2 border-theme font-bold text-sm"></tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================
+       FAST BOOKING / EDIT MODAL
+       ========================================= -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
+    <div class="surface-card rounded-3xl w-full max-w-2xl shadow-2xl animate-modal my-auto overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-theme flex items-center justify-between surface-soft">
+        <div>
+          <h3 id="modalTitle" class="font-serif-display text-xl font-semibold">New Studio Reservation</h3>
+          <p class="text-xs text-muted-theme">Package: Photo Studio Session (₱2,500 up to 3 pax)</p>
+        </div>
+        <button type="button" onclick="closeBookingModal()" class="p-2 rounded-xl hover:bg-white/70 text-muted-theme transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="bookingForm" onsubmit="saveBooking(event)" class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="bookingId" />
+
+        <!-- Overlap / Conflict Alert Banner -->
+        <div id="doubleBookingAlert" class="hidden p-3.5 rounded-2xl badge-unpaid border border-red-200 flex items-start gap-2.5 text-xs">
+          <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div>
+            <p class="font-semibold">Time Range Conflict!</p>
+            <p id="doubleBookingDetail" class="mt-0.5 opacity-90">This session overlaps with an existing reservation. Please choose another time range.</p>
+          </div>
+        </div>
+
+        <!-- Client Info Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-muted-theme uppercase tracking-wider mb-1.5">Client Full Name *</label>
+            <input type="text" id="fieldName" required placeholder="e.g., Maria Clara Santos"
+              class="w-full px-3.5 py-2.5 rounded-xl surface-soft border border-theme focus:bg-white focus:border-stone-400 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted-theme uppercase tracking-wider mb-1.5">Contact No. *</label>
+            <input type="tel" id="fieldContact" required placeholder="e.g., 0917 452 8891"
+              class="w-full px-3.5 py-2.5 rounded-xl surface-soft border border-theme focus:bg-white focus:border-stone-400 outline-none text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-muted-theme uppercase tracking-wider mb-1.5">Address *</label>
+            <input type="text" id="fieldAddress" required placeholder="e.g., Purok 4, Brgy. Sanito, Ipil"
+              class="w-full px-3.5 py-2.5 rounded-xl surface-soft border border-theme focus:bg-white focus:border-stone-400 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- Date & Pax Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-muted-theme uppercase tracking-wider mb-1.5">Session Date *</label>
+            <input type="date" id="fieldDate" required onchange="refreshTimeDropdowns(); checkDoubleBooking();"
+              class="w-full px-3.5 py-2.5 rounded-xl surface-soft border border-theme focus:bg-white focus:border-stone-400 outline-none text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-muted-theme uppercase tracking-wider mb-1.5">Number of Pax *</label>
+            <div class="flex items-center surface-soft border border-theme rounded-xl overflow-hidden">
+              <button type="button" onclick="adjustPax(-1)" class="px-3.5 py-2.5 hover:bg-white/70 font-bold text-base transition-colors">−</button>
+              <input type="number" id="fieldPax" value="1" min="1" max="50" required oninput="updatePricingPreview()"
+                class="w-full text-center bg-transparent outline-none text-sm font-bold" />
+              <button type="button" onclick="adjustPax(1)" class="px-3.5 py-2.5 hover:bg-white/70 font-bold text-base transition-colors">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Time Start & Session Time End Row -->
+        <div class="rounded-2xl surface-soft border border-theme p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted-theme">Session Schedule (30-Min Intervals)</span>
+            <span id="sessionDurationBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-theme" style="color: var(--accent-hover);">
+              30 mins
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fieldStartTime" class="block text-xs font-semibold text-muted-theme mb-1.5">Session Time Start *</label>
+              <select id="fieldStartTime" required onchange="handleStartTimeChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-theme focus:border-stone-400 outline-none text-sm font-medium">
+              </select>
+            </div>
+
+            <div>
+              <label for="fieldEndTime" class="block text-xs font-semibold text-muted-theme mb-1.5">Session Time End *</label>
+              <select id="fieldEndTime" required onchange="handleEndTimeChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-theme focus:border-stone-400 outline-none text-sm font-medium">
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Pricing Breakdown Card -->
+        <div class="rounded-2xl surface-soft border border-theme p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-theme">
+            <span>Photo Studio Session — Price Breakdown</span>
+            <span id="pricingStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] badge-unpaid">Unpaid</span>
+          </div>
+
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-muted-theme">Base Package (up to 3 pax)</span>
+              <span class="font-medium">₱2,500</span>
+            </div>
+            <div id="extraPaxRow" class="hidden justify-between">
+              <span id="extraPaxLabel" class="text-muted-theme">Additional Pax (+0 × ₱500)</span>
+              <span id="extraPaxAmount" class="font-medium">₱0</span>
+            </div>
+            <div class="pt-2 border-t border-theme flex justify-between items-baseline">
+              <span class="font-semibold">Total Amount</span>
+              <span id="totalAmountDisplay" class="text-lg font-bold">₱2,500</span>
+            </div>
+          </div>
+
+          <!-- Downpayment Input + Quick Fill Buttons -->
+          <div class="pt-2 border-t border-theme space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-muted-theme uppercase tracking-wider">Downpayment (₱)</label>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="quickDownpayment(500)" class="px-2.5 py-1 rounded-lg bg-white border border-theme text-xs font-medium hover:bg-stone-50">₱500</button>
+                <button type="button" onclick="quickDownpayment(1000)" class="px-2.5 py-1 rounded-lg bg-white border border-theme text-xs font-medium hover:bg-stone-50">₱1,000</button>
+                <button type="button" onclick="quickDownpayment('50%')" class="px-2.5 py-1 rounded-lg bg-white border border-theme text-xs font-medium hover:bg-stone-50">50%</button>
+                <button type="button" onclick="quickDownpayment('full')" class="px-2.5 py-1 rounded-lg bg-white border border-theme text-xs font-semibold hover:bg-stone-50" style="color: var(--sage);">Full Payment</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-theme">₱</span>
+                <input type="number" id="fieldDownpayment" value="0" min="0" step="50" oninput="updatePricingPreview()"
+                  class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-white border border-theme focus:border-stone-400 outline-none text-sm font-semibold" />
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 px-3.5 py-2.5 rounded-xl bg-white/70 border border-theme">
+                <span class="text-xs text-muted-theme font-medium">Remaining Balance:</span>
+                <span id="remainingBalanceDisplay" class="text-base font-bold" style="color: var(--accent);">₱2,500</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Notes -->
+        <div>
+          <label class="block text-xs font-semibold text-muted-theme uppercase tracking-wider mb-1.5">Notes (Optional)</label>
+          <input type="text" id="fieldNotes" placeholder="e.g., Cream seamless backdrop, birthday shoot, bringing pet..."
+            class="w-full px-3.5 py-2.5 rounded-xl surface-soft border border-theme focus:bg-white focus:border-stone-400 outline-none text-sm" />
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-theme text-sm font-semibold hover:bg-stone-50 transition-colors">
+            Cancel
+          </button>
+          <button type="submit" id="saveBookingBtn" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm">
+            Confirm Reservation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================
+       AESTHETIC BOOKING RECEIPT MODAL
+       ========================================= -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
+    <div class="surface-card rounded-3xl w-full max-w-md shadow-2xl animate-modal overflow-hidden my-auto">
+      <div id="receiptPrintArea" class="p-6 sm:p-7 bg-white">
+        <!-- Studio Brand Header -->
+        <div class="flex flex-col items-center text-center pb-5 border-b border-dashed border-theme">
+          <div id="receiptLogoBox" class="w-14 h-14 rounded-2xl surface-soft border border-theme flex items-center justify-center overflow-hidden mb-3"></div>
+          <h3 class="font-serif-display text-xl font-semibold">The Home of ALCApture</h3>
+          <p class="text-xs text-muted-theme mt-0.5">Official Studio Booking Confirmation</p>
+          <span id="receiptRef" class="mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold surface-soft text-muted-theme">REF #0000</span>
+        </div>
+
+        <!-- Client & Session Details -->
+        <div class="py-4 space-y-2.5 text-sm border-b border-dashed border-theme">
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Client</span>
+            <span id="recName" class="font-semibold text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Contact</span>
+            <span id="recContact" class="font-medium text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Address</span>
+            <span id="recAddress" class="font-medium text-right max-w-[65%]">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Session Date</span>
+            <span id="recDate" class="font-semibold text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Session Time</span>
+            <span id="recTimeRange" class="font-semibold text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Package</span>
+            <span class="font-medium text-right">Photo Studio Session</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-muted-theme">Pax</span>
+            <span id="recPax" class="font-medium text-right">—</span>
+          </div>
+          <div id="recNotesRow" class="hidden justify-between gap-4">
+            <span class="text-muted-theme">Notes</span>
+            <span id="recNotes" class="italic text-muted-theme text-right max-w-[65%]">—</span>
+          </div>
+        </div>
+
+        <!-- Itemized Billing -->
+        <div class="py-4 space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-muted-theme">Base Rate (up to 3 pax)</span>
+            <span>₱2,500</span>
+          </div>
+          <div id="recExtraRow" class="hidden justify-between">
+            <span id="recExtraLabel" class="text-muted-theme">Additional Pax</span>
+            <span id="recExtraAmount">₱0</span>
+          </div>
+          <div class="flex justify-between font-bold text-base pt-2 border-t border-theme">
+            <span>Total Amount</span>
+            <span id="recTotal">₱2,500</span>
+          </div>
+          <div class="flex justify-between text-emerald-700 font-medium">
+            <span>Downpayment Paid</span>
+            <span id="recDownpayment">₱0</span>
+          </div>
+          <div class="flex justify-between font-bold pt-1">
+            <span>Remaining Balance</span>
+            <span id="recBalance" style="color: var(--accent);">₱0</span>
+          </div>
+        </div>
+
+        <div class="pt-3 text-center">
+          <span id="recStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold">Status</span>
+          <p class="text-[11px] text-muted-theme mt-3">Thank you for booking with The Home of ALCApture! Please arrive 10 minutes before your session.</p>
+        </div>
+      </div>
+
+      <!-- Receipt Modal Footer Actions -->
+      <div class="no-print px-6 py-4 surface-soft border-t border-theme flex items-center justify-between gap-2">
+        <button type="button" onclick="copyReceiptText()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-theme text-xs font-semibold hover:bg-stone-50 transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copy Text
+        </button>
+        <button type="button" onclick="printReceipt()" class="flex-1 px-3.5 py-2.5 rounded-xl btn-primary text-xs font-semibold flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print Slip
+        </button>
+        <button type="button" onclick="closeReceiptModal()" class="px-3.5 py-2.5 rounded-xl bg-white border border-theme text-xs font-semibold hover:bg-stone-50">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       CONFIRMATION MODAL (Delete / Reset Demo)
+       ========================================= -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="surface-card rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-modal space-y-4">
+      <h3 id="confirmTitle" class="font-serif-display text-lg font-semibold">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-muted-theme leading-relaxed">Are you sure?</p>
+      <div id="confirmButtons" class="flex items-center justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       GOOGLE SHEETS SYNC MODAL
+       ========================================= -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
+    <div class="surface-card rounded-3xl w-full max-w-2xl shadow-2xl animate-modal my-auto overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-theme flex items-center justify-between surface-soft">
+        <div>
+          <h3 class="font-serif-display text-xl font-semibold">Google Sheets Cloud Sync</h3>
+          <p class="text-xs text-muted-theme">Sync reservations across all devices via Google Apps Script</p>
+        </div>
+        <button type="button" onclick="closeSyncModal()" class="p-2 rounded-xl hover:bg-white/70 text-muted-theme transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Connection Status Banner -->
+        <div class="p-3.5 rounded-2xl surface-soft border border-theme flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="syncModalDot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+            <div>
+              <p id="syncModalStatus" class="text-xs font-bold">Local Only (Not Connected)</p>
+              <p id="syncLastTime" class="text-[11px] text-muted-theme">Data is currently saved only on this browser.</p>
+            </div>
+          </div>
+          <button type="button" onclick="syncFromSheet(true)" id="syncModalPullBtn" class="hidden px-3 py-1.5 rounded-xl bg-white border border-theme text-xs font-semibold hover:bg-stone-50 transition-colors">
+            Pull Now
+          </button>
+        </div>
+
+        <!-- Web App URL Input -->
+        <div class="space-y-2">
+          <label for="syncUrlInput" class="block text-xs font-semibold text-muted-theme uppercase tracking-wider">Google Apps Script Web App URL</label>
+          <input
+            type="url"
+            id="syncUrlInput"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl surface-soft border border-theme focus:bg-white focus:border-stone-400 outline-none text-xs sm:text-sm font-mono"
+          />
+          <p class="text-[11px] text-muted-theme">
+            Tip: For GitHub Pages, you can also paste this URL into <code class="px-1 py-0.5 rounded surface-soft">DEFAULT_GOOGLE_SCRIPT_URL</code> at the top of the script so all devices connect automatically.
+          </p>
+        </div>
+
+        <!-- Sync Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="testAndConnectSheet()" id="btnTestConnect" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm">
+            Test &amp; Connect
+          </button>
+          <button type="button" onclick="pushLocalToSheet()" id="btnPushLocal" class="px-4 py-2.5 rounded-xl bg-white border border-theme hover:bg-stone-50 text-xs font-semibold transition-colors">
+            Push Local Bookings to Sheet
+          </button>
+          <button type="button" onclick="disconnectSheet()" id="btnDisconnect" class="px-4 py-2.5 rounded-xl bg-white border border-theme hover:bg-red-50 hover:text-red-600 text-xs font-semibold text-muted-theme transition-colors ml-auto">
+            Disconnect (Local Only)
+          </button>
+        </div>
+
+        <!-- Collapsible Setup Instructions & Copyable Apps Script -->
+        <details class="rounded-2xl surface-soft border border-theme overflow-hidden">
+          <summary class="px-4 py-3 text-xs font-semibold cursor-pointer select-none flex items-center justify-between hover:bg-white/50 transition-colors">
+            <span>Setup Instructions &amp; Copyable Google Apps Script</span>
+            <span class="text-[11px] text-muted-theme">Click to expand</span>
+          </summary>
+          <div class="p-4 pt-2 border-t border-theme space-y-3 text-xs text-stone-700 bg-white/60">
+            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+              <li>Create a Google Sheet named <strong>ALCApture Bookings</strong> and rename the tab to <strong>Bookings</strong>.</li>
+              <li>Paste these exact headers in <strong>Row 1 (A1:L1)</strong>:
+                <div class="mt-1 p-2 rounded-xl surface-soft font-mono text-[11px] overflow-x-auto whitespace-nowrap">
+                  id | name | address | contact | date | startTime | endTime | pax | amount | downpayment | notes | createdAt
+                </div>
+              </li>
+              <li>Click <strong>Extensions → Apps Script</strong>, replace the code with the script below, and click <strong>Save</strong>.</li>
+              <li>Click <strong>Deploy → New deployment → Web app</strong>, set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, then copy the <code>/exec</code> URL above.</li>
+            </ol>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-semibold text-muted-theme uppercase tracking-wider text-[11px]">Apps Script (Code.gs)</span>
+              <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg btn-primary text-[11px] font-semibold">
+                Copy Apps Script
+              </button>
+            </div>
+            <pre id="appsScriptPreview" class="p-3 rounded-xl bg-stone-900 text-stone-100 text-[11px] font-mono overflow-x-auto max-h-48 leading-relaxed"></pre>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       TOAST NOTIFICATION
+       ========================================= -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================
+       APPLICATION JAVASCRIPT
+       ========================================= -->
+  <script>
+    // =========================================
+    // GOOGLE SHEETS SYNC CONFIGURATION
+    // =========================================
+    // Optional: Paste your deployed Google Apps Script Web App URL (ending in /exec)
+    // below before uploading index.html to GitHub Pages so all devices auto-connect:
+    const DEFAULT_GOOGLE_SCRIPT_URL = '';
+    const SYNC_URL_KEY = 'alcapture_google_script_url_v1';
+
+    // =========================================
+    // CONSTANTS & PRICING RULES (STRICT)
+    // =========================================
+    const STORAGE_KEY = 'alcapture_studio_bookings_v2';
+    const LEGACY_STORAGE_KEY = 'alcapture_studio_bookings_v1';
+    const THEME_KEY = 'alcapture_theme_v1';
+    const LOGO_KEY = 'alcapture_logo_v1';
+
+    const BASE_RATE = 2500;
+    const BASE_PAX = 3;
+    const EXTRA_PAX_FEE = 500;
+
+    // =========================================
+    // SANDBOX-SAFE LOCALSTORAGE HELPERS
+    // =========================================
+    function safeGetStorage(key, fallback = null) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        // Ignore storage quota or sandbox errors
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // =========================================
+    // 30-MINUTE TIME SLOTS (9:00 AM – 8:00 PM)
+    // =========================================
+    const START_TIME_SLOTS = [];
+    for (let mins = 9 * 60; mins <= 19 * 60; mins += 30) {
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      START_TIME_SLOTS.push(`${h}:${m}`);
+    }
+
+    const END_TIME_SLOTS = [];
+    for (let mins = 9 * 60 + 30; mins <= 20 * 60; mins += 30) {
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      END_TIME_SLOTS.push(`${h}:${m}`);
+    }
+
+    // =========================================
+    // DATE, TIME & FORMATTING HELPERS
+    // =========================================
+    function toDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayObj = new Date();
+    const todayStr = toDateStr(todayObj);
+
+    function timeToMinutes(timeStr) {
+      if (!timeStr) return 0;
+      const [h, m] = String(timeStr).split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function addMinutesToTime(timeStr, addMins) {
+      const total = timeToMinutes(timeStr) + addMins;
+      const h = String(Math.floor(total / 60)).padStart(2, '0');
+      const m = String(total % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function rangesOverlap(startA, endA, startB, endB) {
+      const sA = timeToMinutes(startA);
+      const eA = timeToMinutes(endA);
+      const sB = timeToMinutes(startB);
+      const eB = timeToMinutes(endB);
+      return sA < eB && eA > sB;
+    }
+
+    function formatTime12h(timeStr) {
+      if (!timeStr) return '';
+      const [hRaw, mRaw] = String(timeStr).split(':').map(Number);
+      const suffix = hRaw >= 12 ? 'PM' : 'AM';
+      const h12 = hRaw % 12 || 12;
+      return `${h12}:${String(mRaw || 0).padStart(2, '0')} ${suffix}`;
+    }
+
+    function formatDuration(startTime, endTime) {
+      const diff = Math.max(0, timeToMinutes(endTime) - timeToMinutes(startTime));
+      const hrs = Math.floor(diff / 60);
+      const mins = diff % 60;
+      if (hrs > 0 && mins > 0) return `${hrs} hr${hrs > 1 ? 's' : ''} ${mins} mins`;
+      if (hrs > 0) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
+      return `${mins} mins`;
+    }
+
+    function formatPeso(amount) {
+      return '₱' + (Number(amount) || 0).toLocaleString('en-PH');
+    }
+
+    function formatReadableDate(dateStr) {
+      if (!dateStr) return 'Select a Date';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================
+    // PRICING & AVAILABILITY HELPERS
+    // =========================================
+    function calculateTotal(pax) {
+      const p = Math.max(1, parseInt(pax, 10) || 1);
+      const extra = Math.max(0, p - BASE_PAX);
+      return BASE_RATE + extra * EXTRA_PAX_FEE;
+    }
+
+    function getBookingFinancials(booking) {
+      const total = calculateTotal(booking.pax);
+      const downpayment = Math.min(total, Math.max(0, Number(booking.downpayment) || 0));
+      const balance = Math.max(0, total - downpayment);
+      let status = 'Unpaid';
+      let badgeClass = 'badge-unpaid';
+      if (balance === 0) {
+        status = 'Fully Paid';
+        badgeClass = 'badge-paid';
+      } else if (downpayment > 0) {
+        status = 'Downpayment';
+        badgeClass = 'badge-partial';
+      }
+      return { total, downpayment, balance, status, badgeClass };
+    }
+
+    function findConflictingBooking(dateStr, startTime, endTime, excludeId) {
+      return bookings.find(b => {
+        if (b.date !== dateStr) return false;
+        if (excludeId && String(b.id) === String(excludeId)) return false;
+        return rangesOverlap(startTime, endTime, b.startTime, b.endTime);
+      }) || null;
+    }
+
+    function countOccupiedSlotsOnDate(dateStr) {
+      const dayBookings = bookings.filter(b => b.date === dateStr);
+      if (dayBookings.length === 0) return 0;
+      let count = 0;
+      START_TIME_SLOTS.forEach(slot => {
+        const slotEnd = addMinutesToTime(slot, 30);
+        if (dayBookings.some(b => rangesOverlap(slot, slotEnd, b.startTime, b.endTime))) {
+          count++;
+        }
+      });
+      return count;
+    }
+
+    // =========================================
+    // APPLICATION STATE & SAMPLE DATA
+    // =========================================
+    let bookings = [];
+    let currentCalendarYear = todayObj.getFullYear();
+    let currentCalendarMonth = todayObj.getMonth();
+    let selectedDateStr = todayStr;
+    let activeListFilter = 'all';
+    let activeReceiptBookingId = null;
+
+    function getSampleBookings() {
+      const tomorrow = new Date(todayObj);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const nextWeek = new Date(todayObj);
+      nextWeek.setDate(nextWeek.getDate() + 3);
+
+      return [
+        {
+          id: 'ALC-1042',
+          name: 'Camille Mendoza',
+          contact: '0917 823 4410',
+          address: 'Purok 2, Brgy. Poblacion, Ipil',
+          date: todayStr,
+          startTime: '10:00',
+          endTime: '11:00',
+          pax: 3,
+          amount: 2500,
+          downpayment: 1000,
+          notes: 'Minimalist maternity shoot, cream backdrop',
+          createdAt: Date.now() - 86400000
+        },
+        {
+          id: 'ALC-1043',
+          name: 'Rafael & Bea Villanueva',
+          contact: '0928 519 7721',
+          address: 'Brgy. Sanito, Ipil',
+          date: todayStr,
+          startTime: '14:00',
+          endTime: '15:30',
+          pax: 5,
+          amount: 3500,
+          downpayment: 3500,
+          notes: 'Family portrait with grandparents',
+          createdAt: Date.now() - 43200000
+        },
+        {
+          id: 'ALC-1044',
+          name: 'Trisha Mae Lim',
+          contact: '0995 301 6648',
+          address: 'Veteran\'s Village, Ipil',
+          date: toDateStr(tomorrow),
+          startTime: '11:00',
+          endTime: '11:30',
+          pax: 2,
+          amount: 2500,
+          downpayment: 500,
+          notes: 'Graduation studio portraits',
+          createdAt: Date.now() - 21600000
+        },
+        {
+          id: 'ALC-1045',
+          name: 'Marco Dizon',
+          contact: '0919 642 1190',
+          address: 'Brgy. Don Andres, Ipil',
+          date: toDateStr(nextWeek),
+          startTime: '16:00',
+          endTime: '17:00',
+          pax: 4,
+          amount: 3000,
+          downpayment: 0,
+          notes: 'Barkada birthday session',
+          createdAt: Date.now() - 10800000
+        }
+      ];
+    }
+
+    // Normalize bookings (supports migrating any older bookings & Google Sheets Date/ISO values)
+    function normalizeSheetDate(val) {
+      if (!val) return todayStr;
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const dt = new Date(str);
+      if (!isNaN(dt.getTime())) return toDateStr(dt);
+      return todayStr;
+    }
+
+    function normalizeSheetTime(val, fallback) {
+      if (!val) return fallback;
+      const str = String(val).trim();
+      if (/^\d{2}:\d{2}$/.test(str)) return str;
+      const match = str.match(/(\d{1,2}):(\d{2})/);
+      if (match && !str.includes('T')) {
+        return `${String(parseInt(match[1], 10)).padStart(2, '0')}:${match[2]}`;
+      }
+      const dt = new Date(str);
+      if (!isNaN(dt.getTime())) {
+        return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+      }
+      return fallback;
+    }
+
+    function normalizeBooking(b) {
+      const startTime = normalizeSheetTime(b.startTime || b.time, '09:00');
+      const rawEnd = normalizeSheetTime(b.endTime, '');
+      const endTime = rawEnd && timeToMinutes(rawEnd) > timeToMinutes(startTime)
+        ? rawEnd
+        : addMinutesToTime(startTime, 30);
+      return {
+        ...b,
+        id: String(b.id || ('ALC-' + Math.floor(1000 + Math.random() * 9000))),
+        name: String(b.name || ''),
+        address: String(b.address || ''),
+        contact: String(b.contact || ''),
+        date: normalizeSheetDate(b.date),
+        startTime,
+        endTime,
+        pax: Math.max(1, parseInt(b.pax, 10) || 1),
+        amount: calculateTotal(b.pax),
+        downpayment: Math.max(0, Number(b.downpayment) || 0),
+        notes: String(b.notes || ''),
+        createdAt: Number(b.createdAt) || Date.now()
+      };
+    }
+
+    // =========================================
+    // GOOGLE SHEETS TWO-WAY SYNC ENGINE
+    // =========================================
+    const APPS_SCRIPT_TEMPLATE = `const SHEET_NAME = 'Bookings';
+
+function getSheet() {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+}
+
+function doGet() {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) {
+    return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+  }
+  const headers = data[0];
+  const rows = data.slice(1)
+    .filter(row => row[0] !== '')
+    .map(row => {
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = row[i]);
+      return obj;
+    });
+  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = getSheet();
+  const payload = JSON.parse(e.postData.contents);
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const data = sheet.getDataRange().getValues();
+
+  if (payload.action === 'delete') {
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === String(payload.id)) {
+        sheet.deleteRow(i + 1);
+        break;
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'deleted' })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (payload.action === 'syncAll' && Array.isArray(payload.bookings)) {
+    const existingIds = new Set(data.slice(1).map(r => String(r[0])));
+    payload.bookings.forEach(b => {
+      const rowValues = headers.map(h => b[h] !== undefined ? b[h] : '');
+      if (!existingIds.has(String(b.id))) {
+        sheet.appendRow(rowValues);
+      }
+    });
+    return ContentService.createTextOutput(JSON.stringify({ status: 'syncedAll' })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const b = payload.booking;
+  const rowValues = headers.map(h => b[h] !== undefined ? b[h] : '');
+  let updated = false;
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(b.id)) {
+      sheet.getRange(i + 1, 1, 1, headers.length).setValues([rowValues]);
+      updated = true;
+      break;
+    }
+  }
+  if (!updated) sheet.appendRow(rowValues);
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'saved' })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function getActiveScriptUrl() {
+      const saved = (safeGetStorage(SYNC_URL_KEY) || '').trim();
+      return saved || DEFAULT_GOOGLE_SCRIPT_URL.trim();
+    }
+
+    function updateSyncUI(state, detailMsg) {
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      const refreshBtn = document.getElementById('refreshSyncBtn');
+      const refreshIcon = document.getElementById('refreshSyncIcon');
+      const modalDot = document.getElementById('syncModalDot');
+      const modalStatus = document.getElementById('syncModalStatus');
+      const modalTime = document.getElementById('syncLastTime');
+      const modalPullBtn = document.getElementById('syncModalPullBtn');
+
+      if (!dot || !text) return;
+
+      const hasUrl = Boolean(getActiveScriptUrl());
+      if (hasUrl) {
+        refreshBtn.classList.remove('hidden');
+        modalPullBtn.classList.remove('hidden');
+      } else {
+        refreshBtn.classList.add('hidden');
+        modalPullBtn.classList.add('hidden');
+      }
+
+      refreshIcon.classList.remove('animate-spin');
+
+      if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = 'Syncing...';
+        modalStatus.textContent = 'Syncing with Google Sheets...';
+        refreshIcon.classList.add('animate-spin');
+      } else if (state === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        text.textContent = 'Synced';
+        modalStatus.textContent = 'Connected to Google Sheets';
+        const timeNow = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        modalTime.textContent = detailMsg || `Last synced at ${timeNow}`;
+      } else if (state === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+        text.textContent = 'Sync Error';
+        modalStatus.textContent = 'Sync Error (Using Local Cache)';
+        modalTime.textContent = detailMsg || 'Could not reach Google Sheets. Check your Web App URL.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
+        text.textContent = 'Local Only';
+        modalStatus.textContent = 'Local Only (Not Connected)';
+        modalTime.textContent = detailMsg || 'Data is currently saved only on this browser.';
+      }
+    }
+
+    async function syncFromSheet(showNotification) {
+      const url = getActiveScriptUrl();
+      if (!url) {
+        updateSyncUI('local');
+        return false;
+      }
+      updateSyncUI('syncing');
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Invalid JSON array from sheet');
+
+        bookings = data.map(normalizeBooking);
+        saveBookingsToStorage();
+        renderAll();
+        updateSyncUI('synced');
+        if (showNotification) showToast(`Synced ${bookings.length} booking(s) from Google Sheets!`);
+        return true;
+      } catch (err) {
+        updateSyncUI('error', 'Failed to fetch from Google Sheets. Verify Web App permissions.');
+        if (showNotification) showToast('Sync failed. Using local cache.');
+        return false;
+      }
+    }
+
+    async function postToSheet(payload) {
+      const url = getActiveScriptUrl();
+      if (!url) return;
+      updateSyncUI('syncing');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSyncUI('synced');
+      } catch (err) {
+        updateSyncUI('error', 'Saved locally, but failed to push to Google Sheets.');
+        showToast('Saved locally — cloud sync failed.');
+      }
+    }
+
+    function openSyncModal() {
+      const modal = document.getElementById('syncModal');
+      document.getElementById('syncUrlInput').value = getActiveScriptUrl();
+      document.getElementById('appsScriptPreview').textContent = APPS_SCRIPT_TEMPLATE;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('syncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function testAndConnectSheet() {
+      const inputUrl = document.getElementById('syncUrlInput').value.trim();
+      if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
+        showToast('Please enter a valid Google Apps Script /exec URL.');
+        return;
+      }
+      safeSetStorage(SYNC_URL_KEY, inputUrl);
+      const ok = await syncFromSheet(true);
+      if (ok) {
+        closeSyncModal();
+      }
+    }
+
+    async function pushLocalToSheet() {
+      const inputUrl = document.getElementById('syncUrlInput').value.trim();
+      if (inputUrl && inputUrl.startsWith('https://script.google.com/')) {
+        safeSetStorage(SYNC_URL_KEY, inputUrl);
+      }
+      const url = getActiveScriptUrl();
+      if (!url) {
+        showToast('Enter your Web App URL first.');
+        return;
+      }
+      if (bookings.length === 0) {
+        showToast('No local bookings to push.');
+        return;
+      }
+      updateSyncUI('syncing');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'syncAll', bookings })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSyncUI('synced', `Pushed ${bookings.length} local booking(s) to Sheet.`);
+        showToast(`Pushed ${bookings.length} booking(s) to Google Sheets!`);
+      } catch (err) {
+        updateSyncUI('error', 'Could not push bookings to Google Sheets.');
+        showToast('Push failed. Check your Apps Script deployment.');
+      }
+    }
+
+    function disconnectSheet() {
+      safeSetStorage(SYNC_URL_KEY, '');
+      document.getElementById('syncUrlInput').value = '';
+      updateSyncUI('local');
+      showToast('Disconnected. App is now in Local Only mode.');
+    }
+
+    function copyAppsScriptCode() {
+      const textarea = document.createElement('textarea');
+      textarea.value = APPS_SCRIPT_TEMPLATE;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Google Apps Script copied to clipboard!');
+      } catch (e) {
+        showToast('Unable to copy script.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function loadBookings() {
+      const raw = safeGetStorage(STORAGE_KEY) || safeGetStorage(LEGACY_STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            bookings = parsed.map(normalizeBooking);
+            saveBookingsToStorage();
+            return;
+          }
+        } catch (e) {
+          // Fall through to sample data
+        }
+      }
+      bookings = getSampleBookings();
+      saveBookingsToStorage();
+    }
+
+    function saveBookingsToStorage() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    // =========================================
+    // THEME & LOGO MANAGEMENT
+    // =========================================
+    function setTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      safeSetStorage(THEME_KEY, themeName);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        if (btn.getAttribute('data-theme-btn') === themeName) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-stone-500');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-stone-500');
+        }
+      });
+    }
+
+    function loadTheme() {
+      const saved = safeGetStorage(THEME_KEY) || 'linen';
+      setTheme(saved);
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        safeSetStorage(LOGO_KEY, dataUrl);
+        applyLogo(dataUrl);
+        showToast('Studio logo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyLogo(dataUrl) {
+      const container = document.getElementById('headerLogoContainer');
+      if (!container) return;
+      if (dataUrl) {
+        container.innerHTML = `<img src="${dataUrl}" alt="The Home of ALCApture Logo" class="w-full h-full object-cover" />`;
+      }
+    }
+
+    function loadLogo() {
+      const savedLogo = safeGetStorage(LOGO_KEY);
+      if (savedLogo) applyLogo(savedLogo);
+    }
+
+    // =========================================
+    // SUMMARY STATS
+    // =========================================
+    function renderStats() {
+      const todayCount = bookings.filter(b => b.date === todayStr).length;
+      const upcomingCount = bookings.filter(b => b.date >= todayStr).length;
+
+      let totalCollected = 0;
+      let totalPending = 0;
+      bookings.forEach(b => {
+        const fin = getBookingFinancials(b);
+        totalCollected += fin.downpayment;
+        totalPending += fin.balance;
+      });
+
+      document.getElementById('statToday').textContent = todayCount;
+      document.getElementById('statUpcoming').textContent = upcomingCount;
+      document.getElementById('statCollected').textContent = formatPeso(totalCollected);
+      document.getElementById('statPending').textContent = formatPeso(totalPending);
+    }
+
+    // =========================================
+    // CALENDAR RENDERING
+    // =========================================
+    function renderCalendar() {
+      const monthLabel = document.getElementById('calendarMonthLabel');
+      const grid = document.getElementById('calendarGrid');
+      const firstDay = new Date(currentCalendarYear, currentCalendarMonth, 1);
+      const lastDay = new Date(currentCalendarYear, currentCalendarMonth + 1, 0);
+
+      monthLabel.textContent = firstDay.toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric'
+      });
+
+      grid.innerHTML = '';
+
+      const startWeekday = firstDay.getDay();
+      for (let i = 0; i < startWeekday; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-14 sm:h-16 rounded-2xl';
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const dateStr = `${currentCalendarYear}-${String(currentCalendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayBookings = bookings.filter(b => b.date === dateStr);
+        const occupiedSlots = countOccupiedSlotsOnDate(dateStr);
+        const isToday = dateStr === todayStr;
+        const isSelected = dateStr === selectedDateStr;
+        const isFull = occupiedSlots >= START_TIME_SLOTS.length;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.onclick = () => selectDate(dateStr);
+
+        let cellClasses = 'cal-day h-14 sm:h-16 rounded-2xl border border-theme p-1.5 sm:p-2 flex flex-col items-start justify-between text-left relative';
+        if (isSelected) cellClasses += ' selected';
+        else cellClasses += ' bg-white';
+
+        cell.className = cellClasses;
+
+        let dotColor = 'var(--sage)';
+        if (isFull) dotColor = 'var(--rose)';
+        else if (dayBookings.length > 0) dotColor = 'var(--accent)';
+
+        cell.innerHTML = `
+          <div class="w-full flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-semibold ${isToday ? 'px-1.5 py-0.5 rounded-lg text-white' : ''}" style="${isToday ? 'background-color: var(--accent);' : ''}">
+              ${day}
+            </span>
+            <span class="w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
+          </div>
+          <div class="w-full">
+            ${dayBookings.length > 0
+              ? `<span class="inline-block text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md surface-soft truncate max-w-full">${dayBookings.length} booked</span>`
+              : `<span class="text-[10px] text-muted-theme hidden sm:inline">Open</span>`
+            }
+          </div>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentCalendarMonth += delta;
+      if (currentCalendarMonth < 0) {
+        currentCalendarMonth = 11;
+        currentCalendarYear--;
+      } else if (currentCalendarMonth > 11) {
+        currentCalendarMonth = 0;
+        currentCalendarYear++;
+      }
+      renderCalendar();
+    }
+
+    function goToToday() {
+      const now = new Date();
+      currentCalendarYear = now.getFullYear();
+      currentCalendarMonth = now.getMonth();
+      selectedDateStr = todayStr;
+      renderCalendar();
+      renderDaySlots();
+    }
+
+    function selectDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderCalendar();
+      renderDaySlots();
+    }
+
+    // =========================================
+    // DAILY SCHEDULE PANEL (30-MIN SLOTS + RANGES)
+    // =========================================
+    function renderDaySlots() {
+      document.getElementById('selectedDateHeading').textContent = formatReadableDate(selectedDateStr);
+      const dayBookings = bookings.filter(b => b.date === selectedDateStr);
+      const occupiedCount = countOccupiedSlotsOnDate(selectedDateStr);
+      const openCount = Math.max(0, START_TIME_SLOTS.length - occupiedCount);
+      document.getElementById('selectedDateSub').textContent =
+        `${dayBookings.length} session${dayBookings.length === 1 ? '' : 's'} • ${openCount} of ${START_TIME_SLOTS.length} slots open`;
+
+      const container = document.getElementById('daySlotsContainer');
+      container.innerHTML = '';
+
+      const groups = [
+        { label: 'Morning', slots: START_TIME_SLOTS.filter(t => t < '12:00') },
+        { label: 'Afternoon', slots: START_TIME_SLOTS.filter(t => t >= '12:00' && t < '17:00') },
+        { label: 'Evening', slots: START_TIME_SLOTS.filter(t => t >= '17:00') }
+      ];
+
+      groups.forEach(group => {
+        if (group.slots.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = 'space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-theme px-1';
+        header.innerHTML = `<span>${group.label}</span><span>${group.slots.length} slots</span>`;
+        section.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-2';
+
+        group.slots.forEach(slot => {
+          const slotEnd = addMinutesToTime(slot, 30);
+          // Find booking that covers this 30-min slot
+          const coveringBooking = dayBookings.find(b => rangesOverlap(slot, slotEnd, b.startTime, b.endTime));
+
+          if (coveringBooking) {
+            const isStartSlot = coveringBooking.startTime === slot;
+            const fin = getBookingFinancials(coveringBooking);
+
+            if (isStartSlot) {
+              // Full booking card at the starting slot
+              const card = document.createElement('div');
+              card.className = 'col-span-2 p-3 rounded-2xl surface-soft border border-theme flex items-center justify-between gap-2 transition-all hover:shadow-sm cursor-pointer';
+              card.onclick = () => openReceiptModal(coveringBooking.id);
+              card.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-white border border-theme">
+                      ${formatTime12h(coveringBooking.startTime)} – ${formatTime12h(coveringBooking.endTime)}
+                    </span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-muted-theme border border-theme">
+                      ${formatDuration(coveringBooking.startTime, coveringBooking.endTime)}
+                    </span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${fin.badgeClass}">${fin.status}</span>
+                  </div>
+                  <p class="text-sm font-semibold mt-1.5 truncate">${escapeHtml(coveringBooking.name)}</p>
+                  <p class="text-xs text-muted-theme">${coveringBooking.pax} pax • Bal: <span class="font-semibold">${formatPeso(fin.balance)}</span></p>
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()">
+                  <button type="button" onclick="openReceiptModal('${coveringBooking.id}')" class="p-2 rounded-xl bg-white border border-theme hover:bg-stone-50 text-muted-theme" title="View Receipt">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  </button>
+                  <button type="button" onclick="editBooking('${coveringBooking.id}')" class="p-2 rounded-xl bg-white border border-theme hover:bg-stone-50 text-muted-theme" title="Edit Booking">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                </div>
+              `;
+              grid.appendChild(card);
+            } else {
+              // Compact "Continued session" indicator on subsequent covered 30-min slots
+              const contCard = document.createElement('div');
+              contCard.className = 'col-span-2 px-3 py-1.5 rounded-xl bg-white/70 border border-theme flex items-center justify-between gap-2 text-xs text-muted-theme cursor-pointer hover:bg-white transition-colors';
+              contCard.onclick = () => openReceiptModal(coveringBooking.id);
+              contCard.innerHTML = `
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background-color: var(--accent);"></span>
+                  <span class="font-semibold text-stone-700">${formatTime12h(slot)}</span>
+                  <span class="truncate italic">Continued session — ${escapeHtml(coveringBooking.name)}</span>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full surface-soft flex-shrink-0">Occupied</span>
+              `;
+              grid.appendChild(contCard);
+            }
+          } else {
+            // Open 30-min slot -> click to pre-fill Start Time = slot, End Time = slot + 30 mins
+            const openCard = document.createElement('button');
+            openCard.type = 'button';
+            openCard.className = 'p-2.5 rounded-xl bg-white border border-dashed border-theme flex items-center justify-between gap-1.5 cursor-pointer hover:border-stone-400 hover:bg-stone-50/50 transition-all group text-left';
+            openCard.onclick = () => openBookingModal(selectedDateStr, slot);
+            openCard.innerHTML = `
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background-color: var(--sage);"></span>
+                <span class="text-xs font-semibold truncate">${formatTime12h(slot)}</span>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg surface-soft group-hover:bg-white border border-transparent group-hover:border-theme transition-all flex-shrink-0" style="color: var(--accent-hover);">
+                + Book
+              </span>
+            `;
+            grid.appendChild(openCard);
+          }
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    // =========================================
+    // MASTER BOOKING LIST
+    // =========================================
+    function setListFilter(filter) {
+      activeListFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.getAttribute('data-filter') === filter) {
+          btn.style.backgroundColor = 'var(--accent)';
+          btn.style.color = '#FFFFFF';
+        } else {
+          btn.style.backgroundColor = 'var(--bg-soft)';
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+      renderMasterList();
+    }
+
+    function renderMasterList() {
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('sortSelect')?.value || 'date-asc';
+
+      let filtered = bookings.filter(b => {
+        const fin = getBookingFinancials(b);
+        if (activeListFilter === 'upcoming' && b.date < todayStr) return false;
+        if (activeListFilter === 'today' && b.date !== todayStr) return false;
+        if (activeListFilter === 'balance' && fin.balance <= 0) return false;
+        if (activeListFilter === 'paid' && fin.balance > 0) return false;
+
+        if (query) {
+          const hay = `${b.id} ${b.name} ${b.contact} ${b.address} ${b.date} ${b.notes || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (sortMode === 'date-asc') {
+          return `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
+        }
+        if (sortMode === 'date-desc') {
+          return `${b.date} ${b.startTime}`.localeCompare(`${a.date} ${a.startTime}`);
+        }
+        if (sortMode === 'recent') {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+        if (sortMode === 'balance-desc') {
+          return getBookingFinancials(b).balance - getBookingFinancials(a).balance;
+        }
+        if (sortMode === 'name-asc') {
+          return a.name.localeCompare(b.name);
+        }
+        return 0;
+      });
+
+      document.getElementById('masterCountBadge').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+
+      const tbody = document.getElementById('masterTableBody');
+      const tfoot = document.getElementById('masterTableFoot');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-12 text-center text-muted-theme">
+              <p class="font-medium">No reservations match your current filter.</p>
+              <p class="text-xs mt-1">Try clearing the search bar or click "New Booking" to add a session.</p>
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let sumPax = 0;
+      let sumTotal = 0;
+      let sumPaid = 0;
+      let sumBalance = 0;
+
+      filtered.forEach(b => {
+        const fin = getBookingFinancials(b);
+        sumPax += b.pax;
+        sumTotal += fin.total;
+        sumPaid += fin.downpayment;
+        sumBalance += fin.balance;
+
+        const extraPax = Math.max(0, b.pax - BASE_PAX);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-stone-50/70 transition-colors';
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="text-xs font-bold px-2 py-1 rounded-lg surface-soft text-stone-700">${escapeHtml(b.id)}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <p class="font-semibold text-stone-800">${escapeHtml(b.name)}</p>
+            <p class="text-xs text-muted-theme">${escapeHtml(b.contact)}</p>
+            <p class="text-[11px] text-muted-theme truncate max-w-[220px]" title="${escapeHtml(b.address)}">${escapeHtml(b.address)}</p>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <p class="font-semibold">${formatShortDate(b.date)}</p>
+            <p class="text-xs font-medium" style="color: var(--accent-hover);">
+              ${formatTime12h(b.startTime)} – ${formatTime12h(b.endTime)}
+            </p>
+            <span class="text-[11px] text-muted-theme">${formatDuration(b.startTime, b.endTime)}</span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <p class="font-semibold">${b.pax} pax</p>
+            <p class="text-[11px] text-muted-theme">Photo Studio Session${extraPax > 0 ? ` (+${extraPax} extra)` : ''}</p>
+          </td>
+          <td class="py-3.5 px-4 text-right font-semibold whitespace-nowrap">${formatPeso(fin.total)}</td>
+          <td class="py-3.5 px-4 text-right text-emerald-700 font-medium whitespace-nowrap">${formatPeso(fin.downpayment)}</td>
+          <td class="py-3.5 px-4 text-right font-bold whitespace-nowrap" style="color: ${fin.balance > 0 ? 'var(--accent-hover)' : 'var(--sage)'};">${formatPeso(fin.balance)}</td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${fin.badgeClass}">${fin.status}</span>
+          </td>
+          <td class="no-print py-3.5 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              ${fin.balance > 0 ? `
+                <button type="button" onclick="settleBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold badge-paid hover:opacity-85 transition-opacity" title="Mark as Fully Paid">
+                  Settle
+                </button>
+              ` : ''}
+              <button type="button" onclick="openReceiptModal('${b.id}')" class="p-1.5 rounded-lg border border-theme bg-white hover:bg-stone-50 text-muted-theme" title="View Receipt">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </button>
+              <button type="button" onclick="editBooking('${b.id}')" class="p-1.5 rounded-lg border border-theme bg-white hover:bg-stone-50 text-muted-theme" title="Edit">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+              <button type="button" onclick="confirmDeleteBooking('${b.id}')" class="p-1.5 rounded-lg border border-theme bg-white hover:bg-red-50 hover:text-red-600 text-muted-theme" title="Delete">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Totals Footer Row
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="py-3.5 px-4 text-xs uppercase tracking-wider text-muted-theme">
+            Totals (${filtered.length} reservation${filtered.length === 1 ? '' : 's'})
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">${sumPax} pax</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">${formatPeso(sumTotal)}</td>
+          <td class="py-3.5 px-4 text-right text-emerald-700 whitespace-nowrap">${formatPeso(sumPaid)}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap" style="color: var(--accent-hover);">${formatPeso(sumBalance)}</td>
+          <td colspan="2" class="py-3.5 px-4"></td>
+        </tr>
+      `;
+    }
+
+    // =========================================
+    // BOOKING MODAL & START/END TIME LOGIC
+    // =========================================
+    function refreshTimeDropdowns(preferredStart, preferredEnd) {
+      const startSel = document.getElementById('fieldStartTime');
+      const endSel = document.getElementById('fieldEndTime');
+      const dateVal = document.getElementById('fieldDate').value;
+      const editingId = document.getElementById('bookingId').value;
+
+      const currentStart = preferredStart || startSel.value || '09:00';
+
+      // Populate Start Time options
+      startSel.innerHTML = '';
+      START_TIME_SLOTS.forEach(slot => {
+        const slotEnd = addMinutesToTime(slot, 30);
+        const conflict = dateVal ? findConflictingBooking(dateVal, slot, slotEnd, editingId) : null;
+        const opt = document.createElement('option');
+        opt.value = slot;
+        opt.textContent = conflict ? `${formatTime12h(slot)} (Booked)` : formatTime12h(slot);
+        startSel.appendChild(opt);
+      });
+      startSel.value = START_TIME_SLOTS.includes(currentStart) ? currentStart : START_TIME_SLOTS[0];
+
+      // Populate End Time options (disabling any <= Start Time)
+      const selectedStartMins = timeToMinutes(startSel.value);
+      let targetEnd = preferredEnd || endSel.value || addMinutesToTime(startSel.value, 30);
+      if (timeToMinutes(targetEnd) <= selectedStartMins) {
+        targetEnd = addMinutesToTime(startSel.value, 30);
+      }
+
+      endSel.innerHTML = '';
+      END_TIME_SLOTS.forEach(slot => {
+        const opt = document.createElement('option');
+        opt.value = slot;
+        const isInvalid = timeToMinutes(slot) <= selectedStartMins;
+        opt.disabled = isInvalid;
+        opt.textContent = formatTime12h(slot);
+        endSel.appendChild(opt);
+      });
+
+      endSel.value = END_TIME_SLOTS.includes(targetEnd) && timeToMinutes(targetEnd) > selectedStartMins
+        ? targetEnd
+        : addMinutesToTime(startSel.value, 30);
+
+      updateDurationBadge();
+    }
+
+    function handleStartTimeChange() {
+      const startVal = document.getElementById('fieldStartTime').value;
+      const endSel = document.getElementById('fieldEndTime');
+      const currentEnd = endSel.value;
+      const startMins = timeToMinutes(startVal);
+
+      // Auto-adjust End Time to +30 mins if current End Time <= Start Time
+      const nextEnd = timeToMinutes(currentEnd) <= startMins
+        ? addMinutesToTime(startVal, 30)
+        : currentEnd;
+
+      refreshTimeDropdowns(startVal, nextEnd);
+      checkDoubleBooking();
+    }
+
+    function handleEndTimeChange() {
+      updateDurationBadge();
+      checkDoubleBooking();
+    }
+
+    function updateDurationBadge() {
+      const startVal = document.getElementById('fieldStartTime').value;
+      const endVal = document.getElementById('fieldEndTime').value;
+      const badge = document.getElementById('sessionDurationBadge');
+      if (badge) {
+        badge.textContent = formatDuration(startVal, endVal);
+      }
+    }
+
+    function checkDoubleBooking() {
+      const dateVal = document.getElementById('fieldDate').value;
+      const startVal = document.getElementById('fieldStartTime').value;
+      const endVal = document.getElementById('fieldEndTime').value;
+      const editingId = document.getElementById('bookingId').value;
+
+      const alertBox = document.getElementById('doubleBookingAlert');
+      const detailEl = document.getElementById('doubleBookingDetail');
+      const saveBtn = document.getElementById('saveBookingBtn');
+
+      if (!dateVal || !startVal || !endVal) {
+        alertBox.classList.add('hidden');
+        saveBtn.disabled = false;
+        return false;
+      }
+
+      if (timeToMinutes(endVal) <= timeToMinutes(startVal)) {
+        detailEl.textContent = 'Session Time End must be later than Session Time Start.';
+        alertBox.classList.remove('hidden');
+        saveBtn.disabled = true;
+        return true;
+      }
+
+      const conflict = findConflictingBooking(dateVal, startVal, endVal, editingId);
+      if (conflict) {
+        detailEl.textContent = `Overlaps with ${conflict.name} (${formatTime12h(conflict.startTime)} – ${formatTime12h(conflict.endTime)}). Please pick another time range.`;
+        alertBox.classList.remove('hidden');
+        saveBtn.disabled = true;
+        return true;
+      }
+
+      alertBox.classList.add('hidden');
+      saveBtn.disabled = false;
+      return false;
+    }
+
+    function openBookingModal(prefillDate, prefillStartTime) {
+      const modal = document.getElementById('bookingModal');
+      document.getElementById('bookingForm').reset();
+      document.getElementById('bookingId').value = '';
+      document.getElementById('modalTitle').textContent = 'New Studio Reservation';
+      document.getElementById('saveBookingBtn').textContent = 'Confirm Reservation';
+
+      const targetDate = prefillDate || selectedDateStr || todayStr;
+      document.getElementById('fieldDate').value = targetDate;
+
+      // Pick first open 30-min slot if no start time was passed
+      let startSlot = prefillStartTime;
+      if (!startSlot) {
+        startSlot = START_TIME_SLOTS.find(slot => {
+          const slotEnd = addMinutesToTime(slot, 30);
+          return !findConflictingBooking(targetDate, slot, slotEnd, null);
+        }) || '09:00';
+      }
+      const endSlot = addMinutesToTime(startSlot, 30);
+
+      document.getElementById('fieldPax').value = 1;
+      document.getElementById('fieldDownpayment').value = 0;
+
+      refreshTimeDropdowns(startSlot, endSlot);
+      updatePricingPreview();
+      checkDoubleBooking();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('fieldName').focus(), 80);
+    }
+
+    function editBooking(id) {
+      const b = bookings.find(item => item.id === id);
+      if (!b) return;
+
+      const modal = document.getElementById('bookingModal');
+      document.getElementById('bookingId').value = b.id;
+      document.getElementById('modalTitle').textContent = `Edit Reservation (${b.id})`;
+      document.getElementById('saveBookingBtn').textContent = 'Save Changes';
+
+      document.getElementById('fieldName').value = b.name;
+      document.getElementById('fieldContact').value = b.contact;
+      document.getElementById('fieldAddress').value = b.address;
+      document.getElementById('fieldDate').value = b.date;
+      document.getElementById('fieldPax').value = b.pax;
+      document.getElementById('fieldDownpayment').value = b.downpayment;
+      document.getElementById('fieldNotes').value = b.notes || '';
+
+      refreshTimeDropdowns(b.startTime, b.endTime);
+      updatePricingPreview();
+      checkDoubleBooking();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function adjustPax(delta) {
+      const input = document.getElementById('fieldPax');
+      const next = Math.min(50, Math.max(1, (parseInt(input.value, 10) || 1) + delta));
+      input.value = next;
+      updatePricingPreview();
+    }
+
+    function quickDownpayment(val) {
+      const pax = parseInt(document.getElementById('fieldPax').value, 10) || 1;
+      const total = calculateTotal(pax);
+      const dpInput = document.getElementById('fieldDownpayment');
+
+      if (val === '50%') dpInput.value = Math.round(total * 0.5);
+      else if (val === 'full') dpInput.value = total;
+      else dpInput.value = Math.min(total, Number(val) || 0);
+
+      updatePricingPreview();
+    }
+
+    function updatePricingPreview() {
+      const pax = Math.max(1, parseInt(document.getElementById('fieldPax').value, 10) || 1);
+      const extraPax = Math.max(0, pax - BASE_PAX);
+      const extraFee = extraPax * EXTRA_PAX_FEE;
+      const total = BASE_RATE + extraFee;
+
+      const dpRaw = Math.max(0, Number(document.getElementById('fieldDownpayment').value) || 0);
+      const dp = Math.min(total, dpRaw);
+      const balance = Math.max(0, total - dp);
+
+      const extraRow = document.getElementById('extraPaxRow');
+      if (extraPax > 0) {
+        extraRow.classList.remove('hidden');
+        extraRow.classList.add('flex');
+        document.getElementById('extraPaxLabel').textContent = `Additional Pax (+${extraPax} × ₱500)`;
+        document.getElementById('extraPaxAmount').textContent = formatPeso(extraFee);
+      } else {
+        extraRow.classList.add('hidden');
+        extraRow.classList.remove('flex');
+      }
+
+      document.getElementById('totalAmountDisplay').textContent = formatPeso(total);
+      document.getElementById('remainingBalanceDisplay').textContent = formatPeso(balance);
+
+      const pill = document.getElementById('pricingStatusPill');
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold ';
+      if (balance === 0) {
+        pill.textContent = 'Fully Paid';
+        pill.className += 'badge-paid';
+      } else if (dp > 0) {
+        pill.textContent = 'Partial';
+        pill.className += 'badge-partial';
+      } else {
+        pill.textContent = 'Unpaid';
+        pill.className += 'badge-unpaid';
+      }
+    }
+
+    function saveBooking(event) {
+      event.preventDefault();
+      if (checkDoubleBooking()) {
+        showToast('Please resolve the time conflict first.');
+        return;
+      }
+
+      const id = document.getElementById('bookingId').value;
+      const pax = Math.max(1, parseInt(document.getElementById('fieldPax').value, 10) || 1);
+      const total = calculateTotal(pax);
+      const dp = Math.min(total, Math.max(0, Number(document.getElementById('fieldDownpayment').value) || 0));
+
+      const bookingData = {
+        id: id || 'ALC-' + String(Math.floor(1000 + Math.random() * 9000)),
+        createdAt: id ? (bookings.find(b => b.id === id)?.createdAt || Date.now()) : Date.now(),
+        name: document.getElementById('fieldName').value.trim(),
+        contact: document.getElementById('fieldContact').value.trim(),
+        address: document.getElementById('fieldAddress').value.trim(),
+        date: document.getElementById('fieldDate').value,
+        startTime: document.getElementById('fieldStartTime').value,
+        endTime: document.getElementById('fieldEndTime').value,
+        pax,
+        amount: total,
+        downpayment: dp,
+        notes: document.getElementById('fieldNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = bookings.findIndex(b => b.id === id);
+        if (idx !== -1) bookings[idx] = bookingData;
+        showToast('Reservation updated!');
+      } else {
+        bookings.push(bookingData);
+        showToast('Reservation confirmed!');
+      }
+
+      selectedDateStr = bookingData.date;
+      const [y, m] = bookingData.date.split('-').map(Number);
+      currentCalendarYear = y;
+      currentCalendarMonth = m - 1;
+
+      saveBookingsToStorage();
+      closeBookingModal();
+      renderAll();
+      postToSheet({ action: 'save', booking: bookingData });
+    }
+
+    function settleBooking(id) {
+      const b = bookings.find(item => item.id === id);
+      if (!b) return;
+      b.downpayment = calculateTotal(b.pax);
+      saveBookingsToStorage();
+      renderAll();
+      showToast(`Balance settled for ${b.name}!`);
+      postToSheet({ action: 'save', booking: b });
+    }
+
+    // =========================================
+    // DELETE & DEMO RESET CONFIRMATIONS
+    // =========================================
+    function confirmDeleteBooking(id) {
+      const b = bookings.find(item => item.id === id);
+      if (!b) return;
+      openConfirmModal(
+        'Delete Reservation',
+        `Remove ${b.name}'s booking (${b.id}) on ${formatShortDate(b.date)} (${formatTime12h(b.startTime)} – ${formatTime12h(b.endTime)})?`,
+        'Delete',
+        () => {
+          bookings = bookings.filter(item => item.id !== id);
+          saveBookingsToStorage();
+          renderAll();
+          showToast('Reservation deleted.');
+          postToSheet({ action: 'delete', id });
+        }
+      );
+    }
+
+    function openResetConfirm() {
+      openConfirmModal(
+        'Load Sample Demo Data',
+        'Replace current reservations with sample studio bookings for The Home of ALCApture?',
+        'Load Demo',
+        () => {
+          bookings = getSampleBookings();
+          saveBookingsToStorage();
+          goToToday();
+          renderAll();
+          showToast('Sample bookings loaded.');
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const btnBox = document.getElementById('confirmButtons');
+      btnBox.innerHTML = '';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'px-4 py-2 rounded-xl border border-theme text-xs font-semibold hover:bg-stone-50';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.onclick = closeConfirmModal;
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'px-4 py-2 rounded-xl btn-primary text-xs font-semibold';
+      okBtn.textContent = confirmLabel;
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+
+      btnBox.appendChild(cancelBtn);
+      btnBox.appendChild(okBtn);
+
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================
+    // RECEIPT MODAL, COPY & PRINT
+    // =========================================
+    function openReceiptModal(id) {
+      const b = bookings.find(item => item.id === id);
+      if (!b) return;
+      activeReceiptBookingId = id;
+
+      const fin = getBookingFinancials(b);
+      const extraPax = Math.max(0, b.pax - BASE_PAX);
+
+      document.getElementById('receiptLogoBox').innerHTML = document.getElementById('headerLogoContainer').innerHTML;
+      document.getElementById('receiptRef').textContent = `REF #${b.id}`;
+      document.getElementById('recName').textContent = b.name;
+      document.getElementById('recContact').textContent = b.contact;
+      document.getElementById('recAddress').textContent = b.address;
+      document.getElementById('recDate').textContent = formatReadableDate(b.date);
+      document.getElementById('recTimeRange').textContent =
+        `${formatTime12h(b.startTime)} – ${formatTime12h(b.endTime)} (${formatDuration(b.startTime, b.endTime)})`;
+      document.getElementById('recPax').textContent = `${b.pax} pax`;
+
+      const notesRow = document.getElementById('recNotesRow');
+      if (b.notes) {
+        notesRow.classList.remove('hidden');
+        notesRow.classList.add('flex');
+        document.getElementById('recNotes').textContent = b.notes;
+      } else {
+        notesRow.classList.add('hidden');
+        notesRow.classList.remove('flex');
+      }
+
+      const extraRow = document.getElementById('recExtraRow');
+      if (extraPax > 0) {
+        extraRow.classList.remove('hidden');
+        extraRow.classList.add('flex');
+        document.getElementById('recExtraLabel').textContent = `Additional Pax (+${extraPax} × ₱500)`;
+        document.getElementById('recExtraAmount').textContent = formatPeso(extraPax * EXTRA_PAX_FEE);
+      } else {
+        extraRow.classList.add('hidden');
+        extraRow.classList.remove('flex');
+      }
+
+      document.getElementById('recTotal').textContent = formatPeso(fin.total);
+      document.getElementById('recDownpayment').textContent = formatPeso(fin.downpayment);
+      document.getElementById('recBalance').textContent = formatPeso(fin.balance);
+
+      const badge = document.getElementById('recStatusBadge');
+      badge.textContent = fin.status;
+      badge.className = `inline-block px-3 py-1 rounded-full text-xs font-semibold ${fin.badgeClass}`;
+
+      const modal = document.getElementById('receiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyReceiptText() {
+      const b = bookings.find(item => item.id === activeReceiptBookingId);
+      if (!b) return;
+      const fin = getBookingFinancials(b);
+      const summary = [
+        `THE HOME OF ALCAPTURE — BOOKING CONFIRMATION`,
+        `Ref ID: ${b.id}`,
+        `Client: ${b.name}`,
+        `Contact: ${b.contact}`,
+        `Address: ${b.address}`,
+        `Session Date: ${formatReadableDate(b.date)}`,
+        `Session Time: ${formatTime12h(b.startTime)} – ${formatTime12h(b.endTime)} (${formatDuration(b.startTime, b.endTime)})`,
+        `Package: Photo Studio Session (${b.pax} pax)`,
+        `Total Amount: ${formatPeso(fin.total)}`,
+        `Downpayment Paid: ${formatPeso(fin.downpayment)}`,
+        `Remaining Balance: ${formatPeso(fin.balance)}`,
+        `Status: ${fin.status}`,
+        b.notes ? `Notes: ${b.notes}` : ''
+      ].filter(Boolean).join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summary;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Confirmation copied to clipboard!');
+      } catch (e) {
+        showToast('Unable to copy text.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function printReceipt() {
+      document.body.classList.remove('print-mode-master');
+      document.body.classList.add('print-mode-receipt');
+      window.print();
+    }
+
+    function printMasterList() {
+      document.getElementById('masterPrintLogoBox').innerHTML = document.getElementById('headerLogoContainer').innerHTML;
+      document.getElementById('masterPrintDate').textContent = new Date().toLocaleString('en-US');
+      document.body.classList.remove('print-mode-receipt');
+      document.body.classList.add('print-mode-master');
+      window.print();
+    }
+
+    function exportBookingsCSV() {
+      if (bookings.length === 0) {
+        showToast('No bookings to export.');
+        return;
+      }
+      const headers = [
+        'Ref ID', 'Client Name', 'Contact No.', 'Address',
+        'Session Date', 'Start Time', 'End Time', 'Duration',
+        'Pax', 'Package', 'Total Amount', 'Downpayment', 'Balance', 'Status', 'Notes'
+      ];
+      const rows = bookings.map(b => {
+        const fin = getBookingFinancials(b);
+        return [
+          b.id,
+          b.name,
+          b.contact,
+          b.address,
+          b.date,
+          formatTime12h(b.startTime),
+          formatTime12h(b.endTime),
+          formatDuration(b.startTime, b.endTime),
+          b.pax,
+          'Photo Studio Session',
+          fin.total,
+          fin.downpayment,
+          fin.balance,
+          fin.status,
+          b.notes || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `The_Home_of_ALCApture_Bookings_${todayStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully!');
+    }
+
+    // =========================================
+    // TOAST NOTIFICATIONS
+    // =========================================
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-2xl bg-stone-800 text-white text-xs font-semibold shadow-lg animate-modal';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================
+    // RENDER ALL & INITIALIZE
+    // =========================================
+    function renderAll() {
+      renderStats();
+      renderCalendar();
+      renderDaySlots();
+      renderMasterList();
+    }
+
+    // Explicitly expose handlers on window for inline onclick/onchange attributes
+    window.setTheme = setTheme;
+    window.handleLogoUpload = handleLogoUpload;
+    window.changeMonth = changeMonth;
+    window.goToToday = goToToday;
+    window.selectDate = selectDate;
+    window.setListFilter = setListFilter;
+    window.renderMasterList = renderMasterList;
+    window.openBookingModal = openBookingModal;
+    window.editBooking = editBooking;
+    window.closeBookingModal = closeBookingModal;
+    window.adjustPax = adjustPax;
+    window.quickDownpayment = quickDownpayment;
+    window.updatePricingPreview = updatePricingPreview;
+    window.refreshTimeDropdowns = refreshTimeDropdowns;
+    window.handleStartTimeChange = handleStartTimeChange;
+    window.handleEndTimeChange = handleEndTimeChange;
+    window.checkDoubleBooking = checkDoubleBooking;
+    window.saveBooking = saveBooking;
+    window.settleBooking = settleBooking;
+    window.confirmDeleteBooking = confirmDeleteBooking;
+    window.openResetConfirm = openResetConfirm;
+    window.openReceiptModal = openReceiptModal;
+    window.closeReceiptModal = closeReceiptModal;
+    window.copyReceiptText = copyReceiptText;
+    window.printReceipt = printReceipt;
+    window.printMasterList = printMasterList;
+    window.exportBookingsCSV = exportBookingsCSV;
+    window.openSyncModal = openSyncModal;
+    window.closeSyncModal = closeSyncModal;
+    window.testAndConnectSheet = testAndConnectSheet;
+    window.pushLocalToSheet = pushLocalToSheet;
+    window.disconnectSheet = disconnectSheet;
+    window.syncFromSheet = syncFromSheet;
+    window.copyAppsScriptCode = copyAppsScriptCode;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      loadLogo();
+      loadBookings();
+      setListFilter('all');
+      renderAll();
+      if (getActiveScriptUrl()) {
+        syncFromSheet(false);
+      } else {
+        updateSyncUI('local');
+      }
+    });
+  </script>
+</body>
+</html>
